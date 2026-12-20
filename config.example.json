@@ -1,0 +1,36 @@
+{
+  "model_dir": "~/.config/OpenBot/runtimes/parakeet-unified-en-0.6b-int8",
+  "num_threads": 4,
+  "sample_rate": 16000,
+  "hotkeys": {
+    "toggle_record": "<ctrl>+<alt>+<space>",
+    "copy_only": "<ctrl>+<alt>+c"
+  },
+  "recording_keys": {
+    "insert_on_enter": true,
+    "cancel_on_escape": true
+  },
+  "paste": {
+    "mode": "auto",
+    "keep_in_clipboard": true,
+    "terminal_classes": [
+      "konsole",
+      "gnome-terminal",
+      "kitty",
+      "alacritty",
+      "wezterm",
+      "xterm",
+      "tilix",
+      "terminator",
+      "urxvt",
+      "st-256color",
+      "yakuake"
+    ]
+  },
+  "ui": {
+    "pos_x": null,
+    "pos_y": null,
+    "width_px": 340,
+    "height_px": 46
+  }
+}
