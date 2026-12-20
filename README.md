@@ -1,4 +1,6 @@
-# Voice Island (`v0.1.0`)
+# Voice Island (`v0.1.1`)
+
+[English](README.md) · [فارسی](README-fa.md)
 
 A lightweight Linux Dynamic Island for **offline speech-to-text** powered by `sherpa-onnx` and local NeMo Parakeet ONNX models. Press a global shortcut anywhere (browser, terminal, chat, or editor), speak with real-time bouncing voice bars, and insert the text at your cursor or copy it to your clipboard.
 

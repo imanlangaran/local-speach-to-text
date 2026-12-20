@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-20
+
+### Fixed
+- Active X11 `XGrabKey` handling for the copy-to-clipboard shortcut (e.g. `Ctrl+Shift+C`) while recording, preventing underlying apps from intercepting it.
+- Redirected `xclip` stdout/stderr to `DEVNULL` so clipboard writes never hang on inherited pipes.
+
+### Added
+- Persian documentation in `README-fa.md` with language switcher links.
+- Direct Hugging Face and GitHub Release links for all compatible local `sherpa-onnx` STT models.
+
+### Changed
+- Standardized package naming, config paths (`~/.config/voice-island`), systemd unit (`voice-island.service`), and release asset (`voice-island-linux-x86_64.tar.gz`).
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

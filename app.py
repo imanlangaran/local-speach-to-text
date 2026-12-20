@@ -63,11 +63,14 @@ class VoiceIslandController(QObject):
             sample_rate=int(cfg.get("sample_rate", 16000)),
         )
         rec_keys = cfg.get("recording_keys", {})
+        hk_cfg = cfg.get("hotkeys", {})
         self.grabber = RecordingKeyGrabber(
             grab_enter=bool(rec_keys.get("insert_on_enter", True)),
             grab_escape=bool(rec_keys.get("cancel_on_escape", True)),
+            copy_hotkey=hk_cfg.get("copy_only"),
             on_enter=self.cmd_insert.emit,
             on_escape=self.cmd_cancel.emit,
+            on_copy=self.cmd_copy.emit,
         )
 
         self._busy_transcribing = False
@@ -158,6 +161,7 @@ class VoiceIslandController(QObject):
         rec_keys = new_cfg.get("recording_keys", {})
         self.grabber.grab_enter = bool(rec_keys.get("insert_on_enter", True))
         self.grabber.grab_escape = bool(rec_keys.get("cancel_on_escape", True))
+        self.grabber.copy_hotkey = new_cfg.get("hotkeys", {}).get("copy_only")
         ui_cfg = new_cfg.get("ui", {})
         self.window.set_saved_layout(
             ui_cfg.get("pos_x"),
@@ -272,11 +276,8 @@ def start_hotkeys(controller: VoiceIslandController, cfg: dict) -> None:
     hk_cfg = cfg.get("hotkeys", {})
     mapping = {}
     toggle_hk = hk_cfg.get("toggle_record")
-    copy_hk = hk_cfg.get("copy_only")
     if toggle_hk:
         mapping[toggle_hk] = controller.cmd_toggle.emit
-    if copy_hk:
-        mapping[copy_hk] = controller.cmd_copy.emit
     if not mapping:
         return
     try:
