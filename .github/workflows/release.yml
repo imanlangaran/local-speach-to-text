@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xclip libportaudio2 binutils
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller
+
+      - name: Build Linux x86_64 bundle
+        run: |
+          pyinstaller --noconfirm --onedir --name voice-island \
+            --add-data "config.example.json:." \
+            --collect-all sherpa_onnx \
+            app.py
+          tar -C dist -czf openbot-voice-island-linux-x86_64.tar.gz voice-island
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: openbot-voice-island-linux-x86_64.tar.gz
+          generate_release_notes: true

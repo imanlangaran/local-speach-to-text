@@ -51,26 +51,23 @@ Each model folder must contain `encoder.int8.onnx`, `decoder.int8.onnx`, `joiner
 
 ### System Requirements
 
-Install `xclip` and PortAudio (Ubuntu/Debian example):
+Install `curl`, `xclip`, and PortAudio (Ubuntu/Debian example):
 
 ```bash
-sudo apt update && sudo apt install -y python3 python3-venv xclip libportaudio2
+sudo apt update && sudo apt install -y curl xclip libportaudio2
 ```
 
-### One-Command Installer
+### One-Line Install (No `git clone` needed)
 
 ```bash
-git clone <your-repo-url>
-cd voice-island
-chmod +x install.sh
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/imanlangaran/local-speach-to-text/main/install.sh | bash
 ```
 
 `install.sh` automatically:
-1. Creates a `.venv` virtual environment and installs dependencies from `pyproject.toml`.
-2. Creates `config.json` from `config.example.json` if not present.
-3. Links `voice-island` to `~/.local/bin/voice-island`.
-4. Installs and starts the `openbot-voice-island.service` systemd user daemon so the model stays pre-loaded in memory.
+1. Downloads the pre-built Linux binary from the latest [GitHub Release](https://github.com/imanlangaran/local-speach-to-text/releases/latest).
+2. Installs it to `~/.local/share/openbot-voice-island` and links `voice-island` into `~/.local/bin/`.
+3. Installs and starts the `openbot-voice-island.service` systemd user daemon so the model stays pre-loaded in memory.
+4. Creates `~/.config/openbot-voice-island/config.json` automatically on first run.
 
 If you downloaded the model to a custom folder, open Settings (`voice-island settings`) and click **Browse…** to select it.
 

@@ -19,14 +19,17 @@ from stt_engine import ParakeetSTT
 from version import __version__
 from x11_io import RecordingKeyGrabber, copy_to_clipboard, paste_into_active_window
 
-APP_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = APP_DIR / "config.json"
-EXAMPLE_CONFIG_PATH = APP_DIR / "config.example.json"
+APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", APP_DIR))
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "openbot-voice-island"
+CONFIG_PATH = APP_DIR / "config.json" if (APP_DIR / "config.json").exists() else (CONFIG_DIR / "config.json")
+EXAMPLE_CONFIG_PATH = BUNDLE_DIR / "config.example.json"
 SOCKET_PATH = "/tmp/openbot-voice-island.sock"
 
 
 def load_config() -> dict:
     if not CONFIG_PATH.exists() and EXAMPLE_CONFIG_PATH.exists():
+        CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
         CONFIG_PATH.write_text(EXAMPLE_CONFIG_PATH.read_text(encoding="utf-8"), encoding="utf-8")
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         cfg = json.load(f)
@@ -320,8 +323,11 @@ def main() -> int:
             return 1
         if args.action == "toggle":
             # Auto-start daemon in background if not running, then toggle
+            cmd = [sys.executable, "daemon"] if getattr(sys, "frozen", False) else [
+                sys.executable, str(Path(__file__).resolve()), "daemon"
+            ]
             subprocess.Popen(
-                [sys.executable, str(Path(__file__).resolve()), "daemon"],
+                cmd,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
