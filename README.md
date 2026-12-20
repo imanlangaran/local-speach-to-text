@@ -4,6 +4,8 @@
 
 A lightweight Linux Dynamic Island for **offline speech-to-text** powered by `sherpa-onnx` and local NeMo Parakeet ONNX models. Press a global shortcut anywhere (browser, terminal, chat, or editor), speak with real-time bouncing voice bars, and insert the text at your cursor or copy it to your clipboard.
 
+![Voice Island Dynamic Island listening overlay](assets/preview.png)
+
 ```mermaid
 flowchart LR
     A["Ctrl+Alt+Space (or voice-island toggle)"] --> B["Dynamic Island + bouncing voice bars"]

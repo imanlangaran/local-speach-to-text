@@ -4,6 +4,8 @@
 
 یک **Dynamic Island** سبک در لینوکس برای تبدیل گفتار به متن **آفلاین** با استفاده از `sherpa-onnx` و مدل‌های محلی NeMo Parakeet ONNX. در هر برنامه‌ای (مرورگر، ترمینال، چت یا ویرایشگر) کلید میانبر را بزنید، صحبت کنید تا نوارهای صوتی هم‌زمان با صدای شما بالا و پایین بروند، و در پایان متن را در محل مکان‌نما جای‌گذاری یا در کلیپ‌بورد کپی کنید.
 
+![پیش‌نمایش Dynamic Island در Voice Island](assets/preview.png)
+
 ```mermaid
 flowchart LR
     A["Ctrl+Alt+Space (یا voice-island toggle)"] --> B["Dynamic Island + انیمیشن نوار صوتی"]
