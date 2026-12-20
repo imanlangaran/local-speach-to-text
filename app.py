@@ -21,10 +21,10 @@ from x11_io import RecordingKeyGrabber, copy_to_clipboard, paste_into_active_win
 
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", APP_DIR))
-CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "openbot-voice-island"
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "voice-island"
 CONFIG_PATH = APP_DIR / "config.json" if (APP_DIR / "config.json").exists() else (CONFIG_DIR / "config.json")
 EXAMPLE_CONFIG_PATH = BUNDLE_DIR / "config.example.json"
-SOCKET_PATH = "/tmp/openbot-voice-island.sock"
+SOCKET_PATH = "/tmp/voice-island.sock"
 
 
 def load_config() -> dict:
@@ -305,7 +305,7 @@ def send_ipc(cmd: str) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="OpenBot Voice Island for Linux")
+    parser = argparse.ArgumentParser(description="Voice Island for Linux")
     parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "action",

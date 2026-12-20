@@ -329,7 +329,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.config_path = config_path
         self.on_saved = on_saved
-        self.setWindowTitle(f"OpenBot Voice Island v{__version__} — Settings")
+        self.setWindowTitle(f"Voice Island v{__version__} — Settings")
         self.setMinimumWidth(520)
         self.setStyleSheet(
             "QDialog { background-color: #0F172A; color: #F8FAFC; }"
@@ -519,7 +519,7 @@ class SettingsDialog(QDialog):
 
     def _browse_model(self) -> None:
         folder = QFileDialog.getExistingDirectory(
-            self, "Select OpenBot STT Model Folder", self.model_edit.text()
+            self, "Select STT Model Folder", self.model_edit.text()
         )
         if folder:
             self.model_edit.setText(folder)

@@ -2,11 +2,11 @@
 set -euo pipefail
 
 REPO="imanlangaran/local-speach-to-text"
-ASSET="openbot-voice-island-linux-x86_64.tar.gz"
+ASSET="voice-island-linux-x86_64.tar.gz"
 DOWNLOAD_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
-INSTALL_ROOT="$HOME/.local/share/openbot-voice-island"
+INSTALL_ROOT="$HOME/.local/share/voice-island"
 BIN_LINK="$HOME/.local/bin/voice-island"
-SERVICE_FILE="$HOME/.config/systemd/user/openbot-voice-island.service"
+SERVICE_FILE="$HOME/.config/systemd/user/voice-island.service"
 
 echo "==> Checking system dependencies..."
 for cmd in curl tar xclip; do
@@ -36,7 +36,7 @@ echo "==> Installing systemd user service..."
 mkdir -p "$HOME/.config/systemd/user"
 cat > "$SERVICE_FILE" <<EOF
 [Unit]
-Description=OpenBot Voice Island (Local Parakeet STT)
+Description=Voice Island (Local Parakeet STT)
 After=graphical-session.target
 PartOf=graphical-session.target
 
@@ -51,10 +51,10 @@ WantedBy=graphical-session.target
 EOF
 
 systemctl --user daemon-reload
-systemctl --user enable --now openbot-voice-island.service || true
+systemctl --user enable --now voice-island.service || true
 
 echo ""
-echo "Installed OpenBot Voice Island!"
+echo "Installed Voice Island!"
 echo "  - Press Ctrl+Alt+Space to start/stop dictation"
 echo "  - Press Ctrl+Alt+C to copy to clipboard only"
 echo "  - Run 'voice-island settings' (or click the sliders icon) to customize"

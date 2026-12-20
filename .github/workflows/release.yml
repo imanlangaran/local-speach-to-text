@@ -35,10 +35,10 @@ jobs:
             --add-data "config.example.json:." \
             --collect-all sherpa_onnx \
             app.py
-          tar -C dist -czf openbot-voice-island-linux-x86_64.tar.gz voice-island
+          tar -C dist -czf voice-island-linux-x86_64.tar.gz voice-island
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: openbot-voice-island-linux-x86_64.tar.gz
+          files: voice-island-linux-x86_64.tar.gz
           generate_release_notes: true

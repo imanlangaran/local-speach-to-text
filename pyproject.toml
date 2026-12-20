@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openbot-voice-island"
+name = "voice-island"
 version = "0.1.0"
 description = "Linux Dynamic Island voice dictation powered by local Parakeet ONNX models"
 readme = "README.md"

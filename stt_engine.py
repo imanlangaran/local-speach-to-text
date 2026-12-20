@@ -8,7 +8,7 @@ import sounddevice as sd
 
 
 class ParakeetSTT:
-    """Local speech-to-text engine backed by OpenBot's downloaded Parakeet ONNX model."""
+    """Local speech-to-text engine backed by a downloaded Parakeet ONNX model."""
 
     def __init__(self, model_dir: str, num_threads: int = 4, sample_rate: int = 16000):
         self.model_dir = model_dir
@@ -33,7 +33,7 @@ class ParakeetSTT:
             tokens = os.path.join(self.model_dir, "tokens.txt")
             for path in (encoder, decoder, joiner, tokens):
                 if not os.path.isfile(path):
-                    raise FileNotFoundError(f"Missing OpenBot STT model file: {path}")
+                    raise FileNotFoundError(f"Missing STT model file: {path}")
 
             self._recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
                 encoder=encoder,
