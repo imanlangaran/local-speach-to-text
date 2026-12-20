@@ -30,7 +30,7 @@ jobs:
       - name: Syntax and version check
         run: |
           python -m py_compile app.py island_ui.py settings_ui.py stt_engine.py x11_io.py version.py
-          python app.py --version
+          xvfb-run -a python app.py --version
 
       - name: Headless UI & keybinding tests
         run: |
