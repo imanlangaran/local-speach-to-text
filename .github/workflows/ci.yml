@@ -33,9 +33,11 @@ jobs:
           xvfb-run -a python app.py --version
 
       - name: Headless UI & keybinding tests
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: |
           cp config.example.json config.json
-          xvfb-run -a python -c "
+          python -c "
           from pathlib import Path
           from PyQt5.QtCore import Qt
           from PyQt5.QtGui import QKeyEvent
