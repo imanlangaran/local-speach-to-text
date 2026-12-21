@@ -1,4 +1,4 @@
-# Voice Island (`v0.1.1`)
+# Voice Island (`v0.1.2`)
 
 [English](README.md) · [فارسی](README-fa.md)
 

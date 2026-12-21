@@ -126,10 +126,10 @@ class VoiceIslandController(QObject):
 
     @pyqtSlot()
     def cancel_recording(self) -> None:
-        if not self.stt.is_recording:
-            return
         self.grabber.stop()
-        self.stt.stop_recording()
+        if self.stt.is_recording:
+            self.stt.stop_recording()
+        self._busy_transcribing = False
         self.window.show_toast("Cancelled", color="#94A3B8", duration_ms=700)
 
     @pyqtSlot()
@@ -171,6 +171,10 @@ class VoiceIslandController(QObject):
         )
         start_hotkeys(self, new_cfg)
         if new_cfg.get("model_dir") != old_model or new_cfg.get("num_threads") != old_threads:
+            if self.stt.is_recording:
+                self.grabber.stop()
+                self.stt.stop_recording()
+                self.window.show_toast("Reloading…", color="#F59E0B", duration_ms=1000)
             self.stt = ParakeetSTT(
                 model_dir=os.path.expanduser(new_cfg["model_dir"]),
                 num_threads=int(new_cfg.get("num_threads", 4)),
@@ -267,12 +271,10 @@ def start_ipc_server(controller: VoiceIslandController) -> None:
 
 
 def start_hotkeys(controller: VoiceIslandController, cfg: dict) -> None:
-    if controller._hotkey_listener is not None:
-        try:
-            controller._hotkey_listener.stop()
-        except Exception:
-            pass
-        controller._hotkey_listener = None
+    old_listener = controller._hotkey_listener
+    controller._hotkey_listener = None
+    if old_listener is not None:
+        threading.Thread(target=old_listener.stop, daemon=True).start()
     hk_cfg = cfg.get("hotkeys", {})
     mapping = {}
     toggle_hk = hk_cfg.get("toggle_record")

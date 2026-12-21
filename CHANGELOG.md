@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2026-12-21
+
+### Fixed
+- Cleanly stop active recording and X11 key grabber when `model_dir` or `num_threads` changes in Settings (`Save & Apply`), preventing stuck Dynamic Island buttons.
+- Ensure `Cancel` always stops key grabbing, resets transcribing state, and dismisses the Dynamic Island.
+- Stop previous `pynput` hotkey listener in a background thread so applying settings never blocks the UI.
+
 ## [0.1.1] - 2026-12-20
 
 ### Fixed
