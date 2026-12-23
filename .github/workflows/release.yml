@@ -34,6 +34,7 @@ jobs:
           pyinstaller --noconfirm --onedir --name voice-island \
             --add-data "config.example.json:." \
             --collect-all sherpa_onnx \
+            --collect-submodules pynput \
             app.py
           tar -C dist -czf voice-island-linux-x86_64.tar.gz voice-island
 
