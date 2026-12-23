@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.3] - 2026-12-23
+
+### Fixed
+- Bundle `pynput` platform backends (`--collect-submodules pynput`) in the PyInstaller release build, fixing `ImportError: No module named 'pynput.keyboard._xorg'` on launch.
+
 ## [0.1.2] - 2026-12-21
 
 ### Fixed
