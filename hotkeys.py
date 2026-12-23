@@ -14,6 +14,12 @@ COMPONENT_FRIENDLY = "Voice Island"
 COMPONENT_PATH = "/component/" + COMPONENT_UNIQUE.replace("-", "_").replace(".", "_")
 COMPONENT_IFACE = "org.kde.kglobalaccel.Component"
 
+# KGlobalAccelD::SetShortcutFlag values: mark the action as present/active and
+# write the supplied keys instead of only syncing from the saved config.
+_KGA_SET_PRESENT = 2
+_KGA_NO_AUTOLOADING = 4
+_KGA_SET_SHORTCUT_FLAGS = _KGA_SET_PRESENT | _KGA_NO_AUTOLOADING
+
 _MODIFIERS = {
     "<ctrl>": 0x04000000,
     "<alt>": 0x08000000,
@@ -158,7 +164,17 @@ class _KdeShortcutBase(QObject):
         self._connect()
         _kga_call("unRegister", _arg_strings(action_id))
         _kga_call("doRegister", _arg_strings(action_id))
-        _kga_call("setShortcut", _arg_strings(action_id), _arg_ints([seq]), _arg_uint(0))
+        result = _kga_call(
+            "setShortcut",
+            _arg_strings(action_id),
+            _arg_ints([seq]),
+            _arg_uint(_KGA_SET_SHORTCUT_FLAGS),
+        )
+        if result is not None and not result:
+            print(
+                f"[voice-island] KDE refused shortcut {hotkey} (possibly already in use)",
+                file=sys.stderr,
+            )
         self._callbacks[action_unique] = callback
         self._action_ids.append(action_id)
 

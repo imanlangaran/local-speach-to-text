@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.8] - 2026-12-23
+
+### Fixed
+- Mark KGlobalAccel actions as present when registering shortcuts (`SetPresent | NoAutoloading`). Without this flag KDE kept the component inactive, so pressing the configured recording hotkey or the recording keys (Enter/Esc/Copy) never triggered the daemon.
+- Exit early if a Voice Island daemon is already listening, preventing a second instance from stealing the IPC socket and conflicting over global shortcuts.
+
 ## [0.1.7] - 2026-12-23
 
 ### Fixed

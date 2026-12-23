@@ -307,6 +307,19 @@ def start_hotkeys(controller: VoiceIslandController, cfg: dict) -> None:
         print(f"[voice-island] GlobalHotKeys warning: {exc}", file=sys.stderr)
 
 
+def daemon_is_running() -> bool:
+    if not os.path.exists(SOCKET_PATH):
+        return False
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(1.0)
+            s.connect(SOCKET_PATH)
+            s.sendall(b"status")
+            return bool(s.recv(128))
+    except Exception:
+        return False
+
+
 def send_ipc(cmd: str) -> bool:
     if not os.path.exists(SOCKET_PATH):
         return False
@@ -357,6 +370,9 @@ def main() -> int:
                     return 0
             print("[voice-island] Failed to start daemon", file=sys.stderr)
         return 1
+
+    if daemon_is_running():
+        return 0
 
     signal.signal(signal.SIGINT, signal.SIG_DFL)
     cfg = load_config()
