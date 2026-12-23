@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.7] - 2026-12-23
+
+### Fixed
+- Remove the bundled `libxkbcommon.so.0` from the release bundle so it always matches the host's `libxkbcommon-x11`. Mixing the older bundled library with the host X11 library caused a SIGSEGV in `QXcbKeyboard` on key release, crashing the daemon when opening Settings, changing shortcuts, or pressing a hotkey.
+
 ## [0.1.6] - 2026-12-23
 
 ### Fixed

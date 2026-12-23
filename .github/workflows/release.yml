@@ -41,6 +41,9 @@ jobs:
             app.py
           strings dist/voice-island/voice-island | grep -q 'pynput.keyboard._xorg'
           find dist/voice-island -name 'libqxcb.so' | grep -q .
+          # Do not bundle libxkbcommon: it must match the host's libxkbcommon-x11.
+          find dist/voice-island -name 'libxkbcommon*.so*' -delete
+          test -z "$(find dist/voice-island -name 'libxkbcommon*.so*')"
           xvfb-run -a ./dist/voice-island/voice-island --version
           tar -C dist -czf voice-island-linux-x86_64.tar.gz voice-island
 
