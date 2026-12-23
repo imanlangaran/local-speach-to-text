@@ -51,7 +51,8 @@ WantedBy=graphical-session.target
 EOF
 
 systemctl --user daemon-reload
-systemctl --user enable --now voice-island.service || true
+systemctl --user enable voice-island.service || true
+systemctl --user restart voice-island.service || true
 
 echo ""
 echo "Installed Voice Island!"
