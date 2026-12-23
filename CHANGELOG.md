@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.5] - 2026-12-23
+
+### Fixed
+- Pin `PyQt5==5.15.11` and `PyQt5-Qt5==5.15.2` to avoid the `PyQt5-Qt5 5.15.19` segfault that crashed both source runs and headless CI, and prevented PyInstaller from collecting Qt platform plugins.
+- Auto-start the daemon when running `voice-island settings` if it is not already running, instead of silently exiting.
+- Use KDE's `KGlobalAccel` D-Bus API for global shortcuts and recording keys on KDE (Wayland and X11), with `pynput` as fallback on other desktops.
+- Prefer XWayland (`QT_QPA_PLATFORM=xcb`) on Wayland sessions with XWayland available so the Dynamic Island and settings dialog can be positioned; native Wayland ignores `move()`.
+- Restart the systemd user service after `install.sh` updates the binary.
+
+### Changed
+- Release workflow now verifies the frozen binary runs and that Qt platform plugins (`libqxcb.so`) are bundled.
+
 ## [0.1.4] - 2026-12-23
 
 ### Fixed

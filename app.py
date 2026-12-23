@@ -13,6 +13,7 @@ from PyQt5.QtCore import QObject, Qt, pyqtSignal, pyqtSlot
 from PyQt5.QtWidgets import QApplication
 from pynput import keyboard
 
+from hotkeys import KdeGlobalHotkeys, KdeRecordingKeyGrabber, kde_global_shortcuts_available
 from island_ui import DynamicIslandWindow
 from settings_ui import SettingsDialog
 from stt_engine import ParakeetSTT
@@ -64,7 +65,8 @@ class VoiceIslandController(QObject):
         )
         rec_keys = cfg.get("recording_keys", {})
         hk_cfg = cfg.get("hotkeys", {})
-        self.grabber = RecordingKeyGrabber(
+        grabber_cls = KdeRecordingKeyGrabber if kde_global_shortcuts_available() else RecordingKeyGrabber
+        self.grabber = grabber_cls(
             grab_enter=bool(rec_keys.get("insert_on_enter", True)),
             grab_escape=bool(rec_keys.get("cancel_on_escape", True)),
             copy_hotkey=hk_cfg.get("copy_only"),
@@ -274,19 +276,24 @@ def start_hotkeys(controller: VoiceIslandController, cfg: dict) -> None:
     old_listener = controller._hotkey_listener
     controller._hotkey_listener = None
     if old_listener is not None:
-        threading.Thread(target=old_listener.stop, daemon=True).start()
+        if isinstance(old_listener, KdeGlobalHotkeys):
+            old_listener.stop()
+        else:
+            threading.Thread(target=old_listener.stop, daemon=True).start()
     hk_cfg = cfg.get("hotkeys", {})
-    mapping = {}
     toggle_hk = hk_cfg.get("toggle_record")
-    if toggle_hk:
-        mapping[toggle_hk] = controller.cmd_toggle.emit
-    if not mapping:
+    if not toggle_hk:
         return
     try:
-        listener = keyboard.GlobalHotKeys(mapping)
-        listener.daemon = True
-        listener.start()
-        controller._hotkey_listener = listener
+        if kde_global_shortcuts_available():
+            controller._hotkey_listener = KdeGlobalHotkeys(
+                [("toggle_record", "Start / stop dictation", toggle_hk, controller.cmd_toggle.emit)]
+            )
+        else:
+            listener = keyboard.GlobalHotKeys({toggle_hk: controller.cmd_toggle.emit})
+            listener.daemon = True
+            listener.start()
+            controller._hotkey_listener = listener
     except Exception as exc:
         print(f"[voice-island] GlobalHotKeys warning: {exc}", file=sys.stderr)
 
@@ -324,8 +331,8 @@ def main() -> int:
         if args.action == "status":
             print("stopped")
             return 1
-        if args.action == "toggle":
-            # Auto-start daemon in background if not running, then toggle
+        if args.action in ("toggle", "settings"):
+            # Auto-start daemon in background if not running, then forward the action
             cmd = [sys.executable, "daemon"] if getattr(sys, "frozen", False) else [
                 sys.executable, str(Path(__file__).resolve()), "daemon"
             ]
@@ -337,12 +344,20 @@ def main() -> int:
             )
             for _ in range(30):
                 time.sleep(0.2)
-                if send_ipc("toggle"):
+                if send_ipc(args.action):
                     return 0
+            print("[voice-island] Failed to start daemon", file=sys.stderr)
         return 1
 
     signal.signal(signal.SIGINT, signal.SIG_DFL)
     cfg = load_config()
+    if (
+        os.environ.get("WAYLAND_DISPLAY")
+        and os.environ.get("DISPLAY")
+        and "QT_QPA_PLATFORM" not in os.environ
+    ):
+        # XWayland lets the island and dialogs be positioned; native Wayland ignores move().
+        os.environ["QT_QPA_PLATFORM"] = "xcb"
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
 

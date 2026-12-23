@@ -29,7 +29,7 @@ jobs:
 
       - name: Syntax and version check
         run: |
-          python -m py_compile app.py island_ui.py settings_ui.py stt_engine.py x11_io.py version.py
+          python -m py_compile app.py hotkeys.py island_ui.py settings_ui.py stt_engine.py x11_io.py version.py
           xvfb-run -a python app.py --version
 
       - name: Headless UI & keybinding tests
@@ -42,12 +42,15 @@ jobs:
           from PyQt5.QtCore import Qt
           from PyQt5.QtGui import QKeyEvent
           from PyQt5.QtWidgets import QApplication
+          from hotkeys import parse_qt_shortcut
           from island_ui import DynamicIslandWindow
           from settings_ui import SettingsDialog, PositionPickerOverlay, format_key_event
 
           app = QApplication([])
           ev = QKeyEvent(QKeyEvent.KeyPress, Qt.Key_R, Qt.ControlModifier | Qt.AltModifier)
           assert format_key_event(ev) == '<ctrl>+<alt>+r'
+          assert parse_qt_shortcut('<ctrl>+<alt>+<space>') == 0x0C000020
+          assert parse_qt_shortcut('<enter>') == 0x01000004
           dlg = SettingsDialog(Path('config.json'))
           w = DynamicIslandWindow(pos_x=100, pos_y=50)
           w.position_top_center()

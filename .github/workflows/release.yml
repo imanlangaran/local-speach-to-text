@@ -40,6 +40,8 @@ jobs:
             --hidden-import pynput._util.xorg_keysyms \
             app.py
           strings dist/voice-island/voice-island | grep -q 'pynput.keyboard._xorg'
+          find dist/voice-island -name 'libqxcb.so' | grep -q .
+          ./dist/voice-island/voice-island --version
           tar -C dist -czf voice-island-linux-x86_64.tar.gz voice-island
 
       - name: Publish GitHub Release
