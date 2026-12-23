@@ -34,8 +34,12 @@ jobs:
           pyinstaller --noconfirm --onedir --name voice-island \
             --add-data "config.example.json:." \
             --collect-all sherpa_onnx \
-            --collect-submodules pynput \
+            --hidden-import pynput.keyboard._xorg \
+            --hidden-import pynput.mouse._xorg \
+            --hidden-import pynput._util.xorg \
+            --hidden-import pynput._util.xorg_keysyms \
             app.py
+          strings dist/voice-island/voice-island | grep -q 'pynput.keyboard._xorg'
           tar -C dist -czf voice-island-linux-x86_64.tar.gz voice-island
 
       - name: Publish GitHub Release

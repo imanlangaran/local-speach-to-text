@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.4] - 2026-12-23
+
+### Fixed
+- Explicitly include `pynput`'s Linux X11 backend modules via `--hidden-import`, since `--collect-submodules pynput` fails in the headless release runner (`Bad display name ""`). Verified module presence in the built bundle during release.
+
 ## [0.1.3] - 2026-12-23
 
 ### Fixed
