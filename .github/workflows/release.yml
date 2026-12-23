@@ -22,7 +22,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xclip libportaudio2 binutils
+          sudo apt-get install -y xclip libportaudio2 binutils xvfb
 
       - name: Install dependencies and PyInstaller
         run: |
@@ -41,7 +41,7 @@ jobs:
             app.py
           strings dist/voice-island/voice-island | grep -q 'pynput.keyboard._xorg'
           find dist/voice-island -name 'libqxcb.so' | grep -q .
-          ./dist/voice-island/voice-island --version
+          xvfb-run -a ./dist/voice-island/voice-island --version
           tar -C dist -czf voice-island-linux-x86_64.tar.gz voice-island
 
       - name: Publish GitHub Release
