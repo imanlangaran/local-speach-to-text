@@ -115,7 +115,12 @@ class VoiceIslandController(QObject):
         if self.stt.is_recording or self._busy_transcribing:
             return
         self.window.show_listening()
-        self.stt.start_recording(level_callback=self.window.level_received.emit)
+        try:
+            self.stt.start_recording(level_callback=self.window.level_received.emit)
+        except Exception as exc:
+            print(f"[voice-island] Failed to start recording: {exc}", file=sys.stderr)
+            self.window.show_toast("Mic error", color="#EF4444", duration_ms=1400)
+            return
         self.grabber.start()
 
     @pyqtSlot()
@@ -208,17 +213,21 @@ class VoiceIslandController(QObject):
             self.window.show_toast("No speech", color="#94A3B8", duration_ms=900)
             return
 
-        if action == "copy":
-            copy_to_clipboard(text)
-            self.window.show_toast("Copied ✓", color="#38BDF8", duration_ms=1100)
-        else:
-            paste_cfg = self.cfg.get("paste", {})
-            paste_into_active_window(
-                text,
-                mode=paste_cfg.get("mode", "auto"),
-                terminal_classes=paste_cfg.get("terminal_classes", []),
-            )
-            self.window.show_toast("Inserted ✓", color="#22C55E", duration_ms=1000)
+        try:
+            if action == "copy":
+                copy_to_clipboard(text)
+                self.window.show_toast("Copied ✓", color="#38BDF8", duration_ms=1100)
+            else:
+                paste_cfg = self.cfg.get("paste", {})
+                paste_into_active_window(
+                    text,
+                    mode=paste_cfg.get("mode", "auto"),
+                    terminal_classes=paste_cfg.get("terminal_classes", []),
+                )
+                self.window.show_toast("Inserted ✓", color="#22C55E", duration_ms=1000)
+        except Exception as exc:
+            print(f"[voice-island] Clipboard/paste error: {exc}", file=sys.stderr)
+            self.window.show_toast("Paste failed", color="#EF4444", duration_ms=1400)
 
     @pyqtSlot(str)
     def _on_transcription_failed(self, err: str) -> None:

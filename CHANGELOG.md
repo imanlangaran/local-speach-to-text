@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.6] - 2026-12-23
+
+### Fixed
+- Fall back to the input device's default sample rate (resampling to 16 kHz) when 16 kHz capture is unsupported, and handle microphone/paste errors gracefully instead of aborting the daemon.
+
 ## [0.1.5] - 2026-12-23
 
 ### Fixed

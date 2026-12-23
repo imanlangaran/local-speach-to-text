@@ -21,6 +21,7 @@ class ParakeetSTT:
         self._audio_chunks: list[np.ndarray] = []
         self._audio_lock = threading.Lock()
         self._stream: Optional[sd.InputStream] = None
+        self._capture_rate: int = sample_rate
         self._level_callback: Optional[Callable[[float], None]] = None
 
     def load(self) -> None:
@@ -61,7 +62,6 @@ class ParakeetSTT:
         self._level_callback = level_callback
         with self._audio_lock:
             self._audio_chunks.clear()
-        self._recording = True
 
         def _callback(indata: np.ndarray, frames: int, time_info, status) -> None:
             if not self._recording:
@@ -75,14 +75,47 @@ class ParakeetSTT:
                 level = min(1.0, max(0.0, (rms * 42.0) ** 0.65))
                 self._level_callback(level)
 
-        self._stream = sd.InputStream(
-            samplerate=self.sample_rate,
-            channels=1,
-            dtype="float32",
-            blocksize=512,
-            callback=_callback,
-        )
-        self._stream.start()
+        stream = None
+        last_error: Optional[Exception] = None
+        rates = [self.sample_rate]
+        default_rate = self._default_input_rate()
+        if default_rate and default_rate not in rates:
+            rates.append(default_rate)
+        for rate in rates:
+            try:
+                stream = sd.InputStream(
+                    samplerate=rate,
+                    channels=1,
+                    dtype="float32",
+                    blocksize=512,
+                    callback=_callback,
+                )
+                stream.start()
+                self._capture_rate = rate
+                break
+            except Exception as exc:
+                last_error = exc
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+                    stream = None
+        if stream is None:
+            self._recording = False
+            self._stream = None
+            raise last_error or RuntimeError("Unable to open audio input stream")
+
+        self._stream = stream
+        self._recording = True
+
+    def _default_input_rate(self) -> Optional[int]:
+        try:
+            info = sd.query_devices(None, "input")
+            rate = int(round(float(info["default_samplerate"])))
+            return rate if rate > 0 else None
+        except Exception:
+            return None
 
     def stop_recording(self) -> np.ndarray:
         self._recording = False
@@ -97,6 +130,13 @@ class ParakeetSTT:
                 return np.zeros(0, dtype=np.float32)
             audio = np.concatenate(self._audio_chunks, axis=0)
             self._audio_chunks.clear()
+        if self._capture_rate != self.sample_rate and audio.size > 1:
+            duration = audio.size / float(self._capture_rate)
+            target_len = int(round(duration * self.sample_rate))
+            if target_len > 1:
+                src_x = np.linspace(0.0, duration, audio.size, endpoint=False)
+                dst_x = np.linspace(0.0, duration, target_len, endpoint=False)
+                audio = np.interp(dst_x, src_x, audio).astype(np.float32)
         return audio
 
     def transcribe(self, audio: np.ndarray) -> str:
